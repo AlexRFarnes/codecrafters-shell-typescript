@@ -9,6 +9,13 @@ const rl = createInterface({
 rl.prompt();
 
 rl.on("line", command => {
+  command = command.trim();
+
+  if (command === "exit") {
+    rl.close();
+    return;
+  }
+
   console.log(`${command}: command not found`);
 
   rl.prompt();
