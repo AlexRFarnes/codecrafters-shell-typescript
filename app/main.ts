@@ -1,4 +1,5 @@
 import { createInterface } from "readline";
+import echo from "./commands/echo";
 
 const rl = createInterface({
   input: process.stdin,
@@ -8,15 +9,21 @@ const rl = createInterface({
 
 rl.prompt();
 
-rl.on("line", command => {
-  command = command.trim();
+rl.on("line", line => {
+  line = line.trim();
+  const [command, ...args] = line.split(" ");
 
-  if (command === "exit") {
-    rl.close();
-    return;
+  switch (command) {
+    case "echo":
+      echo(args);
+      break;
+    case "exit":
+      rl.close();
+      return;
+    default:
+      console.log(`${command}: command not found`);
+      break;
   }
-
-  console.log(`${command}: command not found`);
 
   rl.prompt();
 });
