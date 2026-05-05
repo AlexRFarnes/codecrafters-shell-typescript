@@ -1,6 +1,7 @@
 import { createInterface } from "readline";
 import echo from "./commands/echo-command";
 import type from "./commands/type-command";
+import run from "./commands/run-command";
 
 const rl = createInterface({
   input: process.stdin,
@@ -25,7 +26,8 @@ rl.on("line", async (line: string) => {
       rl.close();
       return;
     default:
-      console.log(`${command}: command not found`);
+      await run(command, args);
+      // console.log(`${command}: command not found`);
       break;
   }
 

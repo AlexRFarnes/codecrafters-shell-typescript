@@ -1,13 +1,8 @@
-import { readdir, access, constants } from "node:fs/promises";
+import { access, constants } from "node:fs/promises";
 import path, { dirname, resolve } from "node:path";
 
-export function getPaths() {
+function getPaths() {
   return Bun.env.PATH?.split(path.delimiter) || [];
-}
-
-async function isFileInDir(fileName: string, dir: string): Promise<boolean> {
-  const entries = await readdir(dir);
-  return entries.includes(fileName);
 }
 
 function isDirectlyInDirectory(filePath: string, dir: string): boolean {
@@ -17,9 +12,12 @@ function isDirectlyInDirectory(filePath: string, dir: string): boolean {
 export async function getFilePath(fileName: string): Promise<string | null> {
   const paths = getPaths();
 
-  for (const p of paths) {
-    const filePath = path.join(p, fileName);
-    if (isDirectlyInDirectory(filePath, p) && (await isExecutable(filePath))) {
+  for (const _path of paths) {
+    const filePath = path.join(_path, fileName);
+    if (
+      isDirectlyInDirectory(filePath, _path) &&
+      (await isExecutable(filePath))
+    ) {
       return filePath;
     }
   }
