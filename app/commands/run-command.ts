@@ -13,7 +13,7 @@ export default async function run(command: string, args: string[]) {
   }
 
   try {
-    const { stdout, stderr } = await execFileAsync(filePath, args);
+    const { stdout, stderr } = await execFileAsync(command, args);
 
     if (stderr) console.error(stderr);
 
