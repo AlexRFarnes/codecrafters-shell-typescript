@@ -2,6 +2,7 @@ import { createInterface } from "readline";
 import echo from "./commands/echo-command";
 import type from "./commands/type-command";
 import run from "./commands/run-command";
+import pwd from "./commands/pwd-command";
 
 const rl = createInterface({
   input: process.stdin,
@@ -21,6 +22,9 @@ rl.on("line", async (line: string) => {
       break;
     case "type":
       await type(args);
+      break;
+    case "pwd":
+      await pwd(args);
       break;
     case "exit":
       rl.close();

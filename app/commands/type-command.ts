@@ -1,6 +1,6 @@
 import { getFilePath } from "../utils/paths";
 
-const builtinCommands = ["echo", "type", "exit"];
+const builtinCommands = ["echo", "type", "exit", "pwd"];
 
 export default async function type(args: string[]) {
   if (builtinCommands.includes(args[0])) {
