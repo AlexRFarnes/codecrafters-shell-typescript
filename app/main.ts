@@ -10,16 +10,16 @@ const rl = createInterface({
 
 rl.prompt();
 
-rl.on("line", (line: string) => {
+rl.on("line", async (line: string) => {
   line = line.trim();
   const [command, ...args] = line.split(" ");
 
   switch (command) {
     case "echo":
-      echo(args);
+      await echo(args);
       break;
     case "type":
-      type(args);
+      await type(args);
       break;
     case "exit":
       rl.close();

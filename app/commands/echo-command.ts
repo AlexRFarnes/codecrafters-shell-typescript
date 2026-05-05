@@ -1,3 +1,3 @@
-export default function echo(args: string[]) {
+export default async function echo(args: string[]) {
   console.log(args.join(" "));
 }
