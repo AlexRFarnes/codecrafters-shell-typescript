@@ -3,6 +3,7 @@ import echo from "./commands/echo-command";
 import type from "./commands/type-command";
 import run from "./commands/run-command";
 import pwd from "./commands/pwd-command";
+import cd from "./commands/cd-command";
 
 const rl = createInterface({
   input: process.stdin,
@@ -25,6 +26,9 @@ rl.on("line", async (line: string) => {
       break;
     case "pwd":
       await pwd(args);
+      break;
+    case "cd":
+      await cd(args);
       break;
     case "exit":
       rl.close();

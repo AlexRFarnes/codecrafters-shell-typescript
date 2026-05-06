@@ -1,8 +1,12 @@
-import { access, constants } from "node:fs/promises";
+import { access, constants, stat } from "node:fs/promises";
 import path, { dirname, resolve } from "node:path";
 
 function getPaths() {
   return Bun.env.PATH?.split(path.delimiter) || [];
+}
+
+export function getAbsolutePath(filePath: string): string {
+  return resolve(filePath);
 }
 
 function isDirectlyInDirectory(filePath: string, dir: string): boolean {
@@ -28,6 +32,24 @@ async function isExecutable(path: string): Promise<boolean> {
   try {
     await access(path, constants.X_OK);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function directoryExists(path: string): Promise<boolean> {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function isFile(path: string): Promise<boolean> {
+  try {
+    const stats = await stat(path);
+    return stats.isFile();
   } catch {
     return false;
   }
