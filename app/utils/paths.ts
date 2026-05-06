@@ -39,8 +39,8 @@ async function isExecutable(path: string): Promise<boolean> {
 
 export async function directoryExists(path: string): Promise<boolean> {
   try {
-    await access(path);
-    return true;
+    const stats = await stat(path);
+    return stats.isDirectory();
   } catch {
     return false;
   }

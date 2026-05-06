@@ -1,21 +1,46 @@
+import os from "node:os";
+import path from "node:path";
 import { directoryExists, getAbsolutePath, isFile } from "../utils/paths";
+import { errorMessage } from "../error/error";
 
 export default async function changeDirectory(args: string[]) {
-  const path = getAbsolutePath(args[0]);
+  const first = args[0]?.trim() ?? "";
 
-  if (!path) {
-    console.error("cd: no argument provided");
+  if (args.length === 0 || first === "~" || first === "") {
+    try {
+      process.chdir(os.homedir());
+    } catch (error) {
+      console.error(`cd: ${errorMessage(error)}`);
+    }
     return;
   }
 
-  if (await isFile(path)) {
-    console.error(`cd: ${path}: Not a directory`);
+  let logicalPath: string;
+
+  if (first.startsWith("~/")) {
+    logicalPath = path.join(os.homedir(), first.slice(2));
+  } else if (first.startsWith("~")) {
+    console.error(`cd: ${first}: unsupported tilde expansion`);
+    return;
+  } else {
+    logicalPath = first;
+  }
+
+  const resolvedPath = getAbsolutePath(logicalPath);
+
+  if (await isFile(resolvedPath)) {
+    console.error(`cd: ${resolvedPath}: Not a directory`);
     return;
   }
 
-  if (!(await directoryExists(path))) {
-    console.error(`cd: ${path}: No such file or directory`);
+  if (!(await directoryExists(resolvedPath))) {
+    console.error(`cd: ${resolvedPath}: No such file or directory`);
     return;
   }
-  process.chdir(path);
+  try {
+    process.chdir(resolvedPath);
+  } catch (error) {
+    console.error(`cd: ${resolvedPath}: ${errorMessage(error)}`);
+    return;
+  }
 }
