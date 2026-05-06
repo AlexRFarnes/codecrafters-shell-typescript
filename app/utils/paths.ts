@@ -28,27 +28,27 @@ export async function getFilePath(fileName: string): Promise<string | null> {
   return null;
 }
 
-async function isExecutable(path: string): Promise<boolean> {
+async function isExecutable(filePath: string): Promise<boolean> {
   try {
-    await access(path, constants.X_OK);
+    await access(filePath, constants.X_OK);
     return true;
   } catch {
     return false;
   }
 }
 
-export async function directoryExists(path: string): Promise<boolean> {
+export async function directoryExists(filePath: string): Promise<boolean> {
   try {
-    const stats = await stat(path);
+    const stats = await stat(filePath);
     return stats.isDirectory();
   } catch {
     return false;
   }
 }
 
-export async function isFile(path: string): Promise<boolean> {
+export async function isFile(filePath: string): Promise<boolean> {
   try {
-    const stats = await stat(path);
+    const stats = await stat(filePath);
     return stats.isFile();
   } catch {
     return false;

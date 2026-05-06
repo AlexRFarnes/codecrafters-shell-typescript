@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { getFilePath } from "../utils/paths";
 import { promisify } from "node:util";
+import { errorMessage } from "../error/error";
 
 export default async function run(command: string, args: string[]) {
   const execFileAsync = promisify(execFile);
@@ -18,11 +19,7 @@ export default async function run(command: string, args: string[]) {
     if (stderr) console.error(stderr);
 
     if (stdout) console.log(stdout.trim());
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error(`${command}: ${error.message}`);
-    } else {
-      console.error(`${command}: unknown error`);
-    }
+  } catch (error) {
+    console.error(`${command}: ${errorMessage(error)}`);
   }
 }

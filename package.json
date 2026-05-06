@@ -7,5 +7,8 @@
   },
   "devDependencies": {
     "@types/bun": "latest"
+  },
+  "dependencies": {
+    "shell-quote": "^1.8.3"
   }
 }

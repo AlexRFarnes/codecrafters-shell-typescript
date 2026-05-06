@@ -4,6 +4,8 @@ import type from "./commands/type-command";
 import run from "./commands/run-command";
 import pwd from "./commands/pwd-command";
 import cd from "./commands/cd-command";
+const quote = require("shell-quote/quote");
+const parse = require("shell-quote/parse");
 
 const rl = createInterface({
   input: process.stdin,
@@ -14,8 +16,8 @@ const rl = createInterface({
 rl.prompt();
 
 rl.on("line", async (line: string) => {
-  line = line.trim();
-  const [command, ...args] = line.split(" ");
+  const xs = parse(line);
+  const [command, ...args] = xs;
 
   switch (command) {
     case "echo":
