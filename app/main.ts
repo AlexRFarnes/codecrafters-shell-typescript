@@ -4,7 +4,6 @@ import type from "./commands/type-command";
 import run from "./commands/run-command";
 import pwd from "./commands/pwd-command";
 import cd from "./commands/cd-command";
-const quote = require("shell-quote/quote");
 const parse = require("shell-quote/parse");
 
 const rl = createInterface({
