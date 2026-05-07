@@ -18,7 +18,7 @@ export default async function run(command: string, args: string[]) {
 
   try {
     const redirectArg: RedirectArg | null = await redirectOutput(args);
-    // TODO: handle redirect argument
+
     const { stdout, stderr } = await execFileAsync(command, args);
 
     if (stderr) console.error(stderr);

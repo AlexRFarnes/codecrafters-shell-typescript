@@ -2,6 +2,7 @@ import { getAbsolutePath } from "./paths";
 import type { Arg, RedirectArg } from "../models/type";
 
 export async function redirectOutput(args: Arg[]): Promise<RedirectArg | null> {
+  console.log(args);
   const operation = args.find(
     (arg: Arg) =>
       typeof arg === "object" &&
