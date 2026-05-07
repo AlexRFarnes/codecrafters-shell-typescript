@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { getFilePath } from "../utils/paths";
 import { promisify } from "node:util";
 import { errorMessage } from "../error/error";
-import type { RedirectArg } from "../models/type";
+import type { RedirectArg, ExecFileError } from "../models/type";
 import { redirectOutput } from "../utils/output";
 
 export default async function run(command: string, args: string[]) {
@@ -24,8 +24,6 @@ export default async function run(command: string, args: string[]) {
       redirectArg ? redirectArg.input : args,
     );
 
-    if (stderr) console.error(stderr);
-
     if (stdout) {
       if (redirectArg) {
         await fs.promises.writeFile(redirectArg.filePath, stdout.trim());
@@ -33,7 +31,22 @@ export default async function run(command: string, args: string[]) {
         console.log(stdout.trim());
       }
     }
-  } catch (error) {
-    console.error(`${command}: ${errorMessage(error)}`);
+
+    if (stderr) console.error(stderr);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      const execErr = error as ExecFileError;
+
+      if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
+        console.error(execErr.stderr.trimEnd());
+        return;
+      }
+
+      // fallback if no stderr
+      console.error(execErr.message);
+      return;
+    }
+
+    console.error(String(error));
   }
 }
