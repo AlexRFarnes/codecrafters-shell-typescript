@@ -42,7 +42,7 @@ export default async function run(command: string, args: string[]) {
         if (redirectArg) {
           await fs.promises.writeFile(
             redirectArg.filePath,
-            execErr.stdout?.trim() || "",
+            execErr.stdout?.trimEnd() || "",
           );
         }
         return;
