@@ -2,18 +2,22 @@ import { getAbsolutePath } from "./paths";
 import type { Arg, RedirectArg } from "../models/type";
 
 export async function redirectOutput(args: Arg[]): Promise<RedirectArg | null> {
-  const operation = args.find(
-    (arg: Arg) =>
+  const opIndex = args.findIndex(
+    arg =>
       typeof arg === "object" &&
       "op" in arg &&
       (arg.op === ">" || arg.op === "1>"),
-  ) as { op: ">" | "1>" } | undefined;
+  );
 
-  if (operation) {
-    const input = args.slice(0, args.indexOf(operation)) as string[];
-    const filename = args[args.indexOf(operation) + 1];
-    const filePath = await getAbsolutePath(filename as string);
-    return { input, op: operation.op, filePath };
-  }
-  return null;
+  if (opIndex === -1) return null;
+
+  const opToken = args[opIndex] as { op: ">" | "1>" };
+  const has1Prefixed = opToken.op === ">" && args[opIndex - 1] === "1";
+
+  const inputEnd = has1Prefixed ? opIndex - 1 : opIndex; // remove the 1 from the input when operation is 1>
+  const input = args.slice(0, inputEnd) as string[];
+  const filename = args[opIndex + 1] as string;
+  const filePath = await getAbsolutePath(filename as string);
+
+  return { input, op: has1Prefixed ? "1>" : ">", filePath };
 }
