@@ -16,9 +16,9 @@ export default async function run(command: string, args: string[]) {
     return;
   }
 
-  try {
-    const redirectArg: RedirectArg | null = await redirectOutput(args);
+  const redirectArg: RedirectArg | null = await redirectOutput(args);
 
+  try {
     const { stdout, stderr } = await execFileAsync(
       command,
       redirectArg ? redirectArg.input : args,
@@ -39,6 +39,12 @@ export default async function run(command: string, args: string[]) {
 
       if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
         console.error(execErr.stderr.trimEnd());
+        if (redirectArg) {
+          await fs.promises.writeFile(
+            redirectArg.filePath,
+            execErr.stderr.trimEnd(),
+          );
+        }
         return;
       }
 
