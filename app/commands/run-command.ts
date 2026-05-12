@@ -70,6 +70,12 @@ export default async function run(command: string, args: string[]) {
       } else {
         console.error(execErr.message);
       }
+
+      // output the stdout in case there was at least one successfull execution
+      if (execErr.stdout) {
+        console.log(execErr.stdout.trim());
+      }
+
       return;
     }
 
