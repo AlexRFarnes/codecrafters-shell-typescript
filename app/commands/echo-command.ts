@@ -12,6 +12,8 @@ export default async function echo(args: string[]) {
       redirectArg?.filePath,
       redirectArg?.input.join(" "),
     );
+  } else if (redirectArg) {
+    console.log(redirectArg?.input.join(" "));
   } else {
     console.log(args.join(" "));
   }
