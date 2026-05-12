@@ -25,31 +25,49 @@ export default async function run(command: string, args: string[]) {
     );
 
     if (stdout) {
-      if (redirectArg) {
-        await fs.promises.writeFile(redirectArg.filePath, stdout.trim());
+      if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
+        await fs.promises.writeFile(redirectArg?.filePath, stdout.trim());
       } else {
         console.log(stdout.trim());
       }
     }
 
-    if (stderr) console.error(stderr);
+    if (stderr) {
+      if (redirectArg?.op === "2>") {
+        await fs.promises.writeFile(redirectArg?.filePath, stderr.trim());
+      } else {
+        console.error(stderr.trim());
+      }
+    }
   } catch (error: unknown) {
     if (error instanceof Error) {
       const execErr = error as ExecFileError;
 
       if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
         console.error(execErr.stderr.trimEnd());
-        if (redirectArg) {
+        if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
           await fs.promises.writeFile(
-            redirectArg.filePath,
+            redirectArg?.filePath,
             execErr.stdout?.trimEnd() || "",
+          );
+        } else if (redirectArg?.op === "2>") {
+          await fs.promises.writeFile(
+            redirectArg?.filePath,
+            execErr.stderr?.trimEnd() || "",
           );
         }
         return;
       }
 
       // fallback if no stderr
-      console.error(execErr.message);
+      if (redirectArg?.op === "2>") {
+        await fs.promises.writeFile(
+          redirectArg?.filePath,
+          execErr.message?.trimEnd() || "",
+        );
+      } else {
+        console.error(execErr.message);
+      }
       return;
     }
 
