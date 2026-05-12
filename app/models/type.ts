@@ -1,8 +1,8 @@
-export type Arg = string | { op: ">" | "1>" }; // might expand to include other operators later
+export type Arg = string | { op: ">" | "1>" | ">>" | "1>>" | "2>>" }; // might expand to include other operators later
 
 export type RedirectArg = {
   input: string[];
-  op: ">" | "1>" | "2>";
+  op: ">" | "1>" | "2>" | ">>" | "1>>" | "2>>";
   filePath: string;
 };
 
