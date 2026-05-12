@@ -6,6 +6,11 @@ import { createDirectory } from "../utils/paths";
 export default async function echo(args: string[]) {
   const redirectArg: RedirectArg | null = await redirectOutput(args);
 
+  if (redirectArg) {
+    await createDirectory(redirectArg?.filePath);
+    await fs.promises.writeFile(redirectArg?.filePath, "");
+  }
+
   if (redirectArg?.op === ">" || redirectArg?.op === "1>") {
     await createDirectory(redirectArg?.filePath);
     await fs.promises.writeFile(
