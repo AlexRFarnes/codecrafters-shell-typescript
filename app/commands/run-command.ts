@@ -64,7 +64,7 @@ export default async function run(command: string, args: string[]) {
       if (redirectArg?.op === "2>") {
         await fs.promises.writeFile(
           redirectArg?.filePath,
-          execErr.message?.trimEnd() || "",
+          `${command}: ${execErr.message?.trimEnd()}`,
         );
       } else {
         console.error(execErr.message);
