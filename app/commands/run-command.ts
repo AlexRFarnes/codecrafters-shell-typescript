@@ -17,62 +17,64 @@ export default async function run(command: string, args: string[]) {
 
   const redirectArg: RedirectArg | null = await redirectOutput(args);
 
-  try {
-    const { stdout, stderr } = await execFileAsync(
-      command,
-      redirectArg ? redirectArg.input : args,
-    );
+  for (const arg of redirectArg?.input || []) {
+    try {
+      const { stdout, stderr } = await execFileAsync(
+        command,
+        arg ? [arg] : args,
+      );
 
-    if (stdout) {
-      if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
-        await createDirectory(redirectArg?.filePath);
-        await fs.promises.writeFile(redirectArg?.filePath, stdout.trim());
-      } else {
-        console.log(stdout.trim());
-      }
-    }
-
-    if (stderr) {
-      if (redirectArg?.op === "2>") {
-        await createDirectory(redirectArg?.filePath);
-        await fs.promises.writeFile(redirectArg?.filePath, stderr.trim());
-      } else {
-        console.error(stderr.trim());
-      }
-    }
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      const execErr = error as ExecFileError;
-
-      if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
+      if (stdout) {
         if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
           await createDirectory(redirectArg?.filePath);
-          await fs.promises.writeFile(
-            redirectArg?.filePath,
-            execErr.stdout?.trimEnd() || "",
-          );
-        } else if (redirectArg?.op === "2>") {
+          await fs.promises.writeFile(redirectArg?.filePath, stdout.trim());
+        } else {
+          console.log(stdout.trim());
+        }
+      }
+
+      if (stderr) {
+        if (redirectArg?.op === "2>") {
           await createDirectory(redirectArg?.filePath);
+          await fs.promises.writeFile(redirectArg?.filePath, stderr.trim());
+        } else {
+          console.error(stderr.trim());
+        }
+      }
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        const execErr = error as ExecFileError;
+
+        if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
+          if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
+            await createDirectory(redirectArg?.filePath);
+            await fs.promises.writeFile(
+              redirectArg?.filePath,
+              execErr.stdout?.trimEnd() || "",
+            );
+          } else if (redirectArg?.op === "2>") {
+            await createDirectory(redirectArg?.filePath);
+            await fs.promises.writeFile(
+              redirectArg?.filePath,
+              execErr.stderr?.trimEnd() || "",
+            );
+          }
+          return;
+        }
+
+        // fallback if no stderr
+        if (redirectArg?.op === "2>") {
           await fs.promises.writeFile(
             redirectArg?.filePath,
-            execErr.stderr?.trimEnd() || "",
+            execErr.message?.trimEnd() || "",
           );
+        } else {
+          console.error(execErr.message);
         }
         return;
       }
 
-      // fallback if no stderr
-      if (redirectArg?.op === "2>") {
-        await fs.promises.writeFile(
-          redirectArg?.filePath,
-          execErr.message?.trimEnd() || "",
-        );
-      } else {
-        console.error(execErr.message);
-      }
-      return;
+      console.error(String(error));
     }
-
-    console.error(String(error));
   }
 }
