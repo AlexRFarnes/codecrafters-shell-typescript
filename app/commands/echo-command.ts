@@ -10,13 +10,13 @@ export default async function echo(args: string[]) {
     await createDirectory(redirectArg?.filePath);
     await fs.promises.writeFile(
       redirectArg?.filePath,
-      redirectArg?.input.join(" "),
+      redirectArg?.input.join(" ") + "\n",
     );
   } else if (redirectArg?.op === ">>" || redirectArg?.op === "1>>") {
     await createDirectory(redirectArg?.filePath);
     await fs.promises.appendFile(
       redirectArg?.filePath,
-      redirectArg?.input.join(" "),
+      redirectArg?.input.join(" ") + "\n",
     );
   } else if (redirectArg) {
     console.log(redirectArg?.input.join(" "));
