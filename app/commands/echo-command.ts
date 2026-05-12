@@ -18,6 +18,10 @@ export default async function echo(args: string[]) {
       redirectArg?.filePath,
       redirectArg?.input.join(" ") + "\n",
     );
+  } else if (redirectArg?.op === "2>" || redirectArg?.op === "2>>") {
+    await createDirectory(redirectArg?.filePath);
+    await fs.promises.writeFile(redirectArg?.filePath, "");
+    console.log(redirectArg?.input.join(" "));
   } else if (redirectArg) {
     console.log(redirectArg?.input.join(" "));
   } else {
