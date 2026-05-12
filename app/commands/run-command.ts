@@ -26,10 +26,10 @@ export default async function run(command: string, args: string[]) {
     if (stdout) {
       if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
         await createDirectory(redirectArg?.filePath);
-        await fs.promises.writeFile(redirectArg?.filePath, stdout.trimEnd());
+        await fs.promises.writeFile(redirectArg?.filePath, stdout);
       } else if (redirectArg?.op === "1>>" || redirectArg?.op === ">>") {
         await createDirectory(redirectArg?.filePath);
-        await fs.promises.appendFile(redirectArg?.filePath, stdout.trimEnd());
+        await fs.promises.appendFile(redirectArg?.filePath, stdout);
       } else {
         console.log(stdout.trimEnd());
       }
@@ -50,16 +50,10 @@ export default async function run(command: string, args: string[]) {
       if (execErr.stdout) {
         if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
           await createDirectory(redirectArg?.filePath);
-          await fs.promises.writeFile(
-            redirectArg?.filePath,
-            execErr.stdout.trimEnd(),
-          );
+          await fs.promises.writeFile(redirectArg?.filePath, execErr.stdout);
         } else if (redirectArg?.op === "1>>" || redirectArg?.op === ">>") {
           await createDirectory(redirectArg?.filePath);
-          await fs.promises.appendFile(
-            redirectArg?.filePath,
-            execErr.stdout.trimEnd(),
-          );
+          await fs.promises.appendFile(redirectArg?.filePath, execErr.stdout);
         } else {
           console.log(execErr.stdout.trimEnd());
         }
@@ -68,12 +62,9 @@ export default async function run(command: string, args: string[]) {
       if (execErr.stderr) {
         if (redirectArg?.op === "2>") {
           await createDirectory(redirectArg?.filePath);
-          await fs.promises.writeFile(
-            redirectArg?.filePath,
-            execErr.stderr.trimEnd(),
-          );
+          await fs.promises.writeFile(redirectArg?.filePath, execErr.stderr);
         } else {
-          console.error(execErr.stderr.trimEnd());
+          console.error(execErr.stderr);
         }
       }
 
@@ -82,7 +73,7 @@ export default async function run(command: string, args: string[]) {
         await createDirectory(redirectArg?.filePath);
         await fs.promises.writeFile(
           redirectArg?.filePath,
-          execErr.stderr?.trimEnd() || "",
+          execErr.stderr || "",
         );
       }
 
