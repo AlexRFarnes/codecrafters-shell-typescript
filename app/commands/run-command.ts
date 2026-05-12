@@ -58,7 +58,6 @@ export default async function run(command: string, args: string[]) {
             execErr.stderr?.trimEnd() || "",
           );
         }
-        return;
       }
 
       // fallback if no stderr
@@ -80,5 +79,7 @@ export default async function run(command: string, args: string[]) {
     }
 
     console.error(String(error));
+
+    return;
   }
 }
