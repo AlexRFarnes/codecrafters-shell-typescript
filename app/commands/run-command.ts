@@ -25,6 +25,7 @@ export default async function run(command: string, args: string[]) {
 
     if (stdout) {
       if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
+        await createDirectory(redirectArg?.filePath);
         await fs.promises.writeFile(redirectArg?.filePath, stdout.trim());
       } else {
         console.log(stdout.trim());
@@ -33,6 +34,7 @@ export default async function run(command: string, args: string[]) {
 
     if (stderr) {
       if (redirectArg?.op === "2>") {
+        await createDirectory(redirectArg?.filePath);
         await fs.promises.writeFile(redirectArg?.filePath, stderr.trim());
       } else {
         console.error(stderr.trim());
