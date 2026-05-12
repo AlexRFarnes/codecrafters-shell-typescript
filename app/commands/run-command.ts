@@ -64,7 +64,7 @@ export default async function run(command: string, args: string[]) {
           await createDirectory(redirectArg?.filePath);
           await fs.promises.writeFile(redirectArg?.filePath, execErr.stderr);
         } else {
-          console.error(execErr.stderr);
+          console.error(execErr.stderr.trimEnd());
         }
       }
 
