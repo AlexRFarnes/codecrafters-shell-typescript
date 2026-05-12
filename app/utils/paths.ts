@@ -1,4 +1,4 @@
-import { access, constants, stat } from "node:fs/promises";
+import { access, constants, stat, mkdir } from "node:fs/promises";
 import path, { dirname, resolve } from "node:path";
 
 function getPaths() {
@@ -52,5 +52,12 @@ export async function isFile(filePath: string): Promise<boolean> {
     return stats.isFile();
   } catch {
     return false;
+  }
+}
+
+export async function createDirectory(filePath: string): Promise<void> {
+  const dirPath = dirname(filePath);
+  if (!(await directoryExists(dirPath))) {
+    await mkdir(dirPath, { recursive: true });
   }
 }

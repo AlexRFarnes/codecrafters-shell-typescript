@@ -2,7 +2,6 @@ import fs from "fs";
 import { execFile } from "node:child_process";
 import { getFilePath } from "../utils/paths";
 import { promisify } from "node:util";
-import { errorMessage } from "../error/error";
 import type { RedirectArg, ExecFileError } from "../models/type";
 import { redirectOutput } from "../utils/output";
 
@@ -17,6 +16,7 @@ export default async function run(command: string, args: string[]) {
   }
 
   const redirectArg: RedirectArg | null = await redirectOutput(args);
+  console.log("redirectArg", redirectArg);
 
   try {
     const { stdout, stderr } = await execFileAsync(
@@ -44,7 +44,6 @@ export default async function run(command: string, args: string[]) {
       const execErr = error as ExecFileError;
 
       if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
-        console.error(execErr.stderr.trimEnd());
         if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
           await fs.promises.writeFile(
             redirectArg?.filePath,
