@@ -44,35 +44,37 @@ export default async function run(command: string, args: string[]) {
     if (error instanceof Error) {
       const execErr = error as ExecFileError;
 
-      if (typeof execErr.stderr === "string" && execErr.stderr.length > 0) {
+      if (execErr.stdout) {
         if (redirectArg?.op === "1>" || redirectArg?.op === ">") {
           await createDirectory(redirectArg?.filePath);
           await fs.promises.writeFile(
             redirectArg?.filePath,
-            execErr.stdout?.trimEnd() || "",
+            execErr.stdout.trimEnd(),
           );
-        } else if (redirectArg?.op === "2>") {
+        } else {
+          console.log(execErr.stdout.trimEnd());
+        }
+      }
+
+      if (execErr.stderr) {
+        if (redirectArg?.op === "2>") {
           await createDirectory(redirectArg?.filePath);
           await fs.promises.writeFile(
             redirectArg?.filePath,
-            `${command}: ${execErr.stderr?.trimEnd()}`,
+            execErr.stderr.trimEnd(),
           );
+        } else {
+          console.error(execErr.stderr.trimEnd());
         }
       }
 
       // fallback if no stderr
       if (redirectArg?.op === "2>" && !execErr.stderr?.trimEnd()) {
+        await createDirectory(redirectArg?.filePath);
         await fs.promises.writeFile(
           redirectArg?.filePath,
-          `${command}: ${execErr.stderr?.trimEnd()}`,
+          execErr.stderr?.trimEnd() || "",
         );
-      } else {
-        console.error(execErr.stderr?.trimEnd());
-      }
-
-      // output the stdout in case there was at least one successfull execution
-      if (execErr.stdout) {
-        console.log(execErr.stdout.trimEnd());
       }
 
       return;
