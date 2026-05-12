@@ -1,14 +1,16 @@
 import fs from "fs";
 import { redirectOutput } from "../utils/output";
 import type { RedirectArg } from "../models/type";
+import { createDirectory } from "../utils/paths";
 
 export default async function echo(args: string[]) {
   const redirectArg: RedirectArg | null = await redirectOutput(args);
 
-  if (redirectArg) {
+  if (redirectArg?.op === ">" || redirectArg?.op === "1>") {
+    await createDirectory(redirectArg?.filePath);
     await fs.promises.writeFile(
-      redirectArg.filePath,
-      redirectArg.input.join(" "),
+      redirectArg?.filePath,
+      redirectArg?.input.join(" "),
     );
   } else {
     console.log(args.join(" "));
